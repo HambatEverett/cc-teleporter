@@ -2,8 +2,8 @@ local auto = peripheral.wrap("left")
 local sad = peripheral.wrap("right")
 local chatbox = peripheral.wrap("back")
 
-local locations = {["home"]=1,["stronghold"]=2,["spawn"]=3, ["refuel"]=4, ["loafc"]=5}
-local whitelisted = "EverTheMan"
+local locations = {["example"]=1}
+local whitelisted = "put your username here"
 
 function program()
   while true do
