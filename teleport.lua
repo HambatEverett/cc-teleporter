@@ -39,7 +39,7 @@ local function tpHandler() -- wip
       if event == "timer" then
         eac.warpToPoint("refuel")
         print("timed out")
-      elseif event == "mouse_click" elseif event == "key" then
+      elseif event == "mouse_click" or event == "key" then
         saddle.capture()
         eac.warpToPoint(message[2])
         sleep(0.5)
