@@ -34,13 +34,15 @@ local function tpHandler() -- wip
       print("Hi 2")
       table.remove(message, 1)
       eac.warpToPoint(message[1])
-      os.startTimer(60)
+      os.startTimer(20)
       local event, par1, par2, par3 = os.pullEvent()
       if event == "timer" then
         eac.warpToPoint("refuel")
-      else
+        print("timed out")
+      elseif event == "mouse_click" elseif event == "key" then
         saddle.capture()
         eac.warpToPoint(message[2])
+        sleep(0.5)
         repeat
           sleep(0.5)
         until saddle.hasRider() == false
@@ -52,6 +54,12 @@ local function tpHandler() -- wip
         turtle.refuel()
       end
     end
+  end
+end
+
+local function guiHandler()
+  while true do
+    sleep(0.1)
   end
 end
 
