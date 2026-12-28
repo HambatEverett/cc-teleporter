@@ -69,7 +69,7 @@ local function main()
   until step == 3
 
   winlib.deleteWindow("Teleport",true)
-  winlib.modifyWindow("Teleport",100,20,180,20,"_")
+  winlib.modifyWindow("Teleport",10+((string.len("Teleporting to "..where.." from "..from)*4)/2),20,(string.len("Teleporting to "..where.." from "..from)*3.8),20,"_")
   winlib.newChild("okay_im_doing","Teleport", 2, 10, 0.7, true, 0xbe38f3, "text", "Teleporting to "..where.." from "..from,"false")
   sleep(1.5)
   winlib.deleteWindow("Teleport")
