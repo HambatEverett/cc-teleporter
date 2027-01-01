@@ -1,26 +1,13 @@
 local winlib = require("winlib")
 local CHANNEL = 1
 local ENCRYPTION = 12345
---[[
-finish later when you have access to documentation
-
-local function encrypt(str)
-  local output = {}
-  for i = 1, #str do
-    print(string.sub(ENCRYPTION, math.mod(i, #tostring(ENCRYPTION))))
-    local character = string.byte(string.sub(str, i))
-    table.insert(output, character)
-  end
-end
-encrypt("hey")
-]]
 
 local function main()
   local modem = peripheral.find("modem")
   local step = 1
   modem.open(CHANNEL)
 
-  modem.transmit(CHANNEL, CHANNEL, "ping") -- make this encrypted
+  modem.transmit(CHANNEL, CHANNEL, "ping")
 
   local event, side, channel, replyChannel, message, distance
   repeat
