@@ -5,12 +5,8 @@ for i, v in ipairs(modems) do
     modem = v
   end
 end
-local eac = peripheral.wrap("left")
-local saddle = peripheral.wrap("right")
-local CHANNEL = 1
+
 local status = "Idle"
-local tx, ty = term.getSize()
-local paused = false
 
 if not modem then
   status = "No modem"
@@ -18,11 +14,15 @@ else
   modem.open(1)
 end
 
+local eac = peripheral.wrap("left")
+local saddle = peripheral.wrap("right")
+local CHANNEL = 1
+local tx, ty = term.getSize()
+local paused = false
+
 local function pingHandler()
   while true do
-    print("hey")
     local event, side, channel, replyChannel, message, distance = os.pullEvent("modem_message")
-    print("hey")
     if message == "ping" then
       local msg = eac.listPoints()
       table.insert(msg, 1, "ping response")
@@ -32,21 +32,21 @@ local function pingHandler()
   end
 end
 
-local function tpHandler() -- wip
+local function tpHandler()
   while true do
     local event, side, channel, replyChannel, message, distance = os.pullEvent("modem_message")
-    if type(message) == "table" and message[1] == "tp-request" then --encrypt this
+    if type(message) == "table" and message[1] == "tp-request" then
       status = "Waiting for user"
       table.remove(message, 1)
       eac.warpToPoint(message[1])
-      os.startTimer(30)
+      local timeout = os.startTimer(30)
       local event, par1, par2, par3
       repeat
         event, par1, par2, par3 = os.pullEvent()
-      until event == "timer" or event == "proceed"
+      until event == ("timer" and par1 == timeout) or event == "mouse_click" or event == "key"
       if event == "timer" then
         eac.warpToPoint("refuel")
-      elseif event == "proceed" then
+      elseif event == "mouse_click" or event == "key" then
         saddle.capture()
         eac.warpToPoint(message[2])
         sleep(0.5)
@@ -121,7 +121,7 @@ local function guiHandler()
         term.write("Warp")
         term.setCursorPos((tx/2)+8,9)
         term.write("To refuel")
-      elseif status == "Waiting for user" then
+      elseif status == "Waiting for user" then -- wip
         for i = 4, ty-1 do
           term.setCursorPos(2, i)
           term.setBackgroundColor(colors.gray)
@@ -144,11 +144,7 @@ end
 local function guiInputHandler()
   while true do
     local event, button, x, y = os.pullEvent("mouse_click")
-    if status == "Waiting for user" then
-      if x >= 2 and x <= (tx-1) and y >= 4 and y <= ty-1 then
-        os.queueEvent("proceed")
-      end
-    elseif status == "Idle" or status == "No modem" then
+    if status == "Idle" or status == "No modem" then
       if x >= 2 and x <= (tx/2)-2 and y >= 4 and y <= ty-1 then
         paused = true
         term.setBackgroundColor(colors.black)
@@ -159,9 +155,11 @@ local function guiInputHandler()
         term.setCursorPos(#"Point name?"+1,1)
         local pointName = io.read()
         eac.savePoint(pointName)
+        paused = false
       elseif x >= (tx/2)+2 and x <= tx-2 and y >= 4 and y <= ty-1 then
         status = "Refueling"
         eac.warpToPoint("refuel")
+        redstone.setAnalogOutput("right",3)
         repeat
           turtle.select(1)
           turtle.drop()
@@ -169,7 +167,20 @@ local function guiInputHandler()
           turtle.suck()
           turtle.refuel()
         until turtle.getFuelLevel() >= 30000
-        status = "Idle"
+
+        modems = {peripheral.find("modem")}
+        for i, v in ipairs(modems) do
+          if v.isWireless() == true then
+            modem = v
+          end
+        end
+        if not modem then
+          status = "No modem"
+        else
+          modem.open(1)
+          status = "Idle"
+        end
+        redstone.setAnalogOutput("right",1)
       end
     end
   end
